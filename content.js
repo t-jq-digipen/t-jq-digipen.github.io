@@ -183,7 +183,8 @@ const entities = {
       { title: "Art", kind: "art", items: [
         "The player's full animation set, from idle to the three-hit combo, heavy laser shot and death",
         "Both bosses and their attacks",
-        "UI: crosshair with ammo, cooldown indicators, parry spark, sword health bar and the logo",
+        { text: "UI: crosshair with ammo, cooldown indicators, parry spark, sword health bar and the logo",
+          preview: "Sword health bar", button: "Try the health bar" },
         "Hub world campfire and spirit, and the training dummies" ] },
       { title: "Links", links: [
         ["Code and write-up", "https://github.com/t-jq-digipen/HA-RD"],
@@ -191,6 +192,7 @@ const entities = {
     ],
     assets: [
       { name: "Trailer", type: "video", src: "assets/hard/gameplay.mp4", poster: "assets/hard/gameplay-poster.jpg" },
+      { name: "Art showcase", type: "video", src: "assets/hard/art-showcase.mp4", poster: "assets/hard/art-showcase-poster.jpg" },
       { folder: "Player", items: [
         { name: "Idle", type: "pixel", src: "assets/hard/animations/player-idle.webp", frames: 8 },
         { name: "Walk", type: "pixel", src: "assets/hard/animations/player-walk.webp", frames: 8 },

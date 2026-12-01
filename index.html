@@ -401,7 +401,7 @@ let assetPath = [];
 function renderComponent(c) {
   let body = "";
   if (c.fields) body = `<dl>${c.fields.map(([k, v]) => `<div class="field"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
-  if (c.items) body = `<ul class="items">${c.items.map(i => `<li>${i}</li>`).join("")}</ul>`;
+  if (c.items) body = `<ul class="items">${c.items.map(i => `<li>${itemHTML(i)}</li>`).join("")}</ul>`;
   if (c.history) body = `<ol class="history">${c.history.map(([y, t, w]) => `<li><time>${y}</time><span>${t}<small>${w}</small></span></li>`).join("")}</ol>`;
   if (c.sliders) body = c.sliders.map(([k, key, min, max, v]) =>
     `<div class="slider"><span>${k}</span><label><input type="range" data-key="${key}" min="${min}" max="${max}" step="1" value="${v}" aria-label="${k}"><output>${v}</output></label></div>`).join("");
@@ -607,11 +607,16 @@ function findAsset(list, name, path = []) {
   return null;
 }
 
+// a list line: plain text, or { text, preview: "Asset name", button: "Label" } for a button that opens that asset
+function itemHTML(n) {
+  return typeof n === "string" ? n
+    : `${n.text} <button class="preview-btn" data-preview="${n.preview}">${n.button || "Preview"}</button>`;
+}
+
 function notesHTML(a) {
   const list = a.notes || (a.note ? [a.note] : []);
   if (!list.length) return null;
-  return list.map(n => typeof n === "string" ? n
-    : `${n.text} <button class="preview-btn" data-preview="${n.preview}">Preview</button>`);
+  return list.map(itemHTML);
 }
 
 function openAsset(id, path, i) {
@@ -694,6 +699,13 @@ function select(id) {
   sceneEl.innerHTML = e.scene;
   inspEl.innerHTML = inspectorHTML(e.name, e.components);
   renderAssets(id);
+  // buttons in the project's Inspector lists open an asset anywhere in the project
+  inspEl.querySelectorAll(".preview-btn").forEach(b => b.addEventListener("click", () => {
+    const hit = findAsset(e.assets || [], b.dataset.preview);
+    if (!hit) return;
+    renderAssets(id, hit.path);
+    openAsset(id, hit.path, hit.i);
+  }));
   const vp = sceneEl.querySelector(".viewport");
   if (vp && !reduced) { vp.classList.remove("swap"); void vp.offsetWidth; vp.classList.add("swap"); }
   if (reduced) sceneEl.querySelectorAll("video").forEach(v => { v.removeAttribute("autoplay"); v.pause(); v.controls = true; });
